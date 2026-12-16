@@ -1,15 +1,18 @@
 package service
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 )
+
+var ErrEmptyInput = errors.New("пустой ввод")
 
 func Convert(input string) (string, error) {
 	trimmedInput := strings.TrimSpace(input)
 
 	if trimmedInput == "" {
-		fmt.Println("Пустой ввод")
+		return "", ErrEmptyInput
 	}
 
 	if strings.Trim(trimmedInput, ".- ") == "" {
