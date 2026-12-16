@@ -2,8 +2,9 @@ package service
 
 import (
 	"errors"
-	"fmt"
 	"strings"
+
+	"github.com/Yandex-Practicum/go1fl-sprint6-final/pkg/morse"
 )
 
 var ErrEmptyInput = errors.New("пустой ввод")
@@ -15,9 +16,12 @@ func Convert(input string) (string, error) {
 		return "", ErrEmptyInput
 	}
 
+	var result string
 	if strings.Trim(trimmedInput, ".- ") == "" {
-		fmt.Println("Морзе")
+		result = morse.ToText(trimmedInput)
 	} else {
-		fmt.Println("Текст")
+		result = morse.ToMorse(trimmedInput)
 	}
+
+	return result, nil
 }
