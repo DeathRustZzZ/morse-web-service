@@ -12,7 +12,7 @@ func Convert(input string) (string, error) {
 		fmt.Println("Пустой ввод")
 	}
 
-	if strings.Trim(trimmedInput, ".-") == "" {
+	if strings.Trim(trimmedInput, ".- ") == "" {
 		fmt.Println("Морзе")
 	} else {
 		fmt.Println("Текст")
