@@ -6,13 +6,21 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/Yandex-Practicum/go1fl-sprint6-final/internal/service"
 )
 
 // Index отдаёт страницу с формой загрузки.
 func Index(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(w, r, "index.html")
+	page, err := os.ReadFile("index.html")
+	if err != nil {
+		http.Error(w, "Не удалось прочитать index.html", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Write(page)
 }
 
 // Upload конвертирует файл из поля формы myFile и отдаёт результат на скачивание.
@@ -36,17 +44,10 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// У каждого запроса своя папка, поэтому одинаковые имена файлов не конфликтуют.
-	outputDir, err := os.MkdirTemp("", "morse-")
-	if err != nil {
-		http.Error(w, "Не удалось создать временную папку", http.StatusInternalServerError)
-		return
-	}
-	defer os.RemoveAll(outputDir) // Удаляем файл и папку после завершения обработчика.
-
-	outputName := "converted" + filepath.Ext(header.Filename)
-	outputPath := filepath.Join(outputDir, outputName)
-	if err := os.WriteFile(outputPath, []byte(converted), 0600); err != nil {
+	// Результат остаётся в рабочей папке сервера после скачивания.
+	timestamp := time.Now().UTC().Format("20060102T150405.000000000Z")
+	outputName := "converted-" + timestamp + filepath.Ext(header.Filename)
+	if err := os.WriteFile(outputName, []byte(converted), 0600); err != nil {
 		http.Error(w, "Не удалось сохранить результат", http.StatusInternalServerError)
 		return
 	}
@@ -55,5 +56,5 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{
 		"filename": outputName,
 	}))
-	http.ServeFile(w, r, outputPath)
+	io.WriteString(w, converted)
 }
