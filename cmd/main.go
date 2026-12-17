@@ -7,7 +7,9 @@ import (
 )
 
 func main() {
-	if err := server.Run(); err != nil {
-		log.Fatal(err)
+	logger := log.Default()
+	srv := server.New(logger)
+	if err := srv.Run(); err != nil {
+		logger.Fatal(err)
 	}
 }

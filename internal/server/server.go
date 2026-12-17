@@ -1,15 +1,37 @@
 package server
 
 import (
+	"log"
 	"net/http"
+	"time"
 
 	"github.com/Yandex-Practicum/go1fl-sprint6-final/internal/handlers"
 )
 
-// Run связывает маршруты с обработчиками и запускает HTTP-сервер.
-func Run() error {
+type Server struct {
+	logger     *log.Logger
+	httpServer *http.Server
+}
+
+// New настраивает маршруты и таймауты HTTP-сервера.
+func New(logger *log.Logger) *Server {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", handlers.Index)
 	mux.HandleFunc("POST /upload", handlers.Upload)
-	return http.ListenAndServe(":8080", mux)
+
+	return &Server{
+		logger: logger,
+		httpServer: &http.Server{
+			Addr:         ":8080",
+			Handler:      mux,
+			ErrorLog:     logger,
+			ReadTimeout:  5 * time.Second,
+			WriteTimeout: 10 * time.Second,
+			IdleTimeout:  15 * time.Second,
+		},
+	}
+}
+
+func (s *Server) Run() error {
+	return s.httpServer.ListenAndServe()
 }
