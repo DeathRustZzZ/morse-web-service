@@ -15,9 +15,10 @@ type Server struct {
 
 // New настраивает маршруты и таймауты HTTP-сервера.
 func New(logger *log.Logger) *Server {
+	handler := handlers.Handler{Logger: logger}
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", handlers.Index)
-	mux.HandleFunc("POST /upload", handlers.Upload)
+	mux.HandleFunc("GET /{$}", handler.Index)
+	mux.HandleFunc("POST /upload", handler.Upload)
 
 	return &Server{
 		logger: logger,
@@ -33,5 +34,6 @@ func New(logger *log.Logger) *Server {
 }
 
 func (s *Server) Run() error {
+	s.logger.Printf("Запуск HTTP-сервера на %s", s.httpServer.Addr)
 	return s.httpServer.ListenAndServe()
 }
